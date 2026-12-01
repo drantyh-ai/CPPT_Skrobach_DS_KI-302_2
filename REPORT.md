@@ -9,6 +9,7 @@
 - **Версія Python під час локальної перевірки:** 3.15.0.
 - **Мінімальна версія Python пакета:** 3.11.
 - **Версія пакета:** 0.1.0.
+- **Git-тег репозиторію:** [`v6.0.0`](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/tree/v6.0.0).
 
 ## 2. Мета роботи
 
@@ -217,6 +218,11 @@ pytest, Ruff і команда CLI. Локальні команди:
 з `--no-deps` в окреме `.venv-wheel`, після чого пакет запущено з CSV;
 створений звіт збігся з контрольним `reports/lab06_summary.txt`.
 
+У CI кроки тестування, Ruff і побудови дистрибутивів також успішно
+виконані на трьох ОС. Workflow тепер додатково налаштований завантажувати
+Python wheel окремим artifact для кожної ОС після його складання. Новий
+артефакт з'явиться лише після запуску CI з цією зміною.
+
 Відтворення чистого встановлення:
 
 ```powershell
@@ -230,20 +236,28 @@ python -m venv .venv-wheel
 
 ## 12. GitHub Actions
 
-`.github/workflows/ci.yml` налаштований на матрицю Ubuntu, Windows і
-macOS. У workflow додані Python 3.12, інсталяція dev-залежностей,
-pytest, `ruff check`, `ruff format --check` і `python -m build`, поряд із
-наявною Java-перевіркою.
+Workflow [`.github/workflows/ci.yml`](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/blob/v6.0.0/.github/workflows/ci.yml)
+запускає Java- та Python-перевірки на Ubuntu, Windows і macOS. Успішно
+виконано pytest, `ruff check`, `ruff format --check` і `python -m build`
+у кожному job.
 
-**Статус:** workflow після внесення Python-кроків не запускався, тому
-зеленого CI та підтверджених результатів на трьох ОС наразі немає.
-Наявне завантаження артефакту в workflow стосується Java JAR; Python
-wheel як GitHub Actions artifact не налаштований і не завантажувався.
-Це означає, що вимогу рівня 3 щодо wheel-артефакту ще не виконано.
+- [CI #67 — успішний запуск на `main` після merge](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/actions/runs/46742081503)
+- [Ubuntu job](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/actions/runs/46742081503/job/142981685679)
+- [Windows job](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/actions/runs/46742081503/job/142981685113)
+- [macOS job](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/actions/runs/46742081503/job/142981685687)
+- [CI #68 — успішний запуск для тегу `v6.0.0`](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/actions/runs/46742451984)
+
+**Артефакти попередніх успішних запусків:** workflow завантажив JAR для трьох ОС: [Ubuntu JAR](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/actions/runs/46742451984/artifacts/15538977042),
+[Windows JAR](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/actions/runs/46742451984/artifacts/15539322935)
+і [macOS JAR](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/actions/runs/46742451984/artifacts/15538652384).
+Ці запуски відбулися до додавання Python wheel upload step, тому в них
+Python wheel artifact відсутній. У поточній локальній версії workflow
+додано окреме завантаження `dist/*.whl`; посилання на нові Python
+артефакти буде додано після push і наступного успішного запуску CI.
 
 ## 13. GitHub Issues і Pull Request
 
-Для лабораторної №6 створено шість відкритих Issues:
+Для лабораторної №6 створено шість Issues; усі закриті після merge PR #52:
 
 | Issue | Задача | Зміна | Перевірка |
 |---|---|---|---|
@@ -254,10 +268,14 @@ wheel як GitHub Actions artifact не налаштований і не зав�
 | [#50 — Tests for the package](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/issues/50) | Автоматизовані тести | loader, analysis, reporting, CLI | `python -m pytest` |
 | [#51 — Package, quality and CI](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/issues/51) | Інфраструктура | `pyproject.toml`, Ruff, wheel, README/REPORT, CI | lint, format, wheel і матриця ОС |
 
-Усі шість Issues мають статус **Open**. Pull Request не створювався,
-Python wheel не публікувався, push змін не виконувався. GitHub Actions
-після додавання Python-перевірок не запускався; це залишається окремим
-кроком для підтвердження CI.
+Усі шість Issues закрито через merge PR. Реалізацію внесено до основної
+гілки через [PR #52 — [Lab 6] Implement Python CSV report for sports
+league](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/pull/52).
+Результат merge — [коміт `ad713ba`](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/commit/ad713ba87508da0f3f517c272954c7a4b2babaac).
+Версію роботи позначено Git-тегом
+[`v6.0.0`](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/tree/v6.0.0).
+CI-перевірки для merge і тегу пройшли. Додавання wheel upload step —
+локальна зміна після цих запусків; її артефакт ще очікує наступного CI.
 
 ## 14. Академічна доброчесність
 
@@ -277,8 +295,10 @@ Visual Studio Code переважно як консультант: для тлу
 - **Перевірки:** локально запускалися pytest, Ruff, складання wheel,
   встановлення wheel в окреме середовище й CLI. Результати цих запусків
   наведені у відповідних розділах звіту.
-- **Межі тверджень:** GitHub Actions для цієї роботи не запускався;
-  Pull Request і Python wheel як публічний артефакт не створювалися.
+- **Публікація:** автор створив PR #52, змерджив роботу й позначив
+  версію тегом `v6.0.0`. GitHub Actions успішно пройшов на трьох ОС.
+  Після цього локально додано крок завантаження Python wheel; до push
+  цієї зміни нові wheel artifacts і їхні посилання відсутні.
 
 Автор відповідає за фінальний варіант роботи та його пояснення.
 
@@ -372,7 +392,54 @@ Visual Studio Code переважно як консультант: для тлу
 стабільного звіту. Додано CLI й 23 тести; Ruff-перевірки, локальне
 пакетування wheel і запуск установленого wheel пройшли.
 
-Рівень 1 виконаний. Основні вимоги рівня 2 виконані локально. Рівень 3
-ще не підтверджений: CI не запускався, Python wheel як CI artifact не
-завантажувався, а Git-тег для версії 0.1.0 не створювався. Ці обмеження
-зафіксовані явно; публічні дії не виконувалися.
+Рівень 1 і рівень 2 виконані. Для рівня 3 CI успішно перевірено на
+Ubuntu, Windows і macOS, роботу змерджено в PR #52 та створено тег
+`v6.0.0`. Workflow тепер містить крок завантаження Python wheel як
+artifact, але сама зміна ще не запущена в GitHub Actions; фактичне
+створення й посилання на wheel artifacts очікують push та успішного CI.
+
+## 17. Посилання на репозиторій і результати
+
+Усі посилання нижче ведуть на матеріали варіанта 17 у тегу
+[`v6.0.0`](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/tree/v6.0.0),
+якщо не вказано інше.
+
+### Код і відтворювані матеріали
+
+- [Python-пакет `src/kzp_lab06/`](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/tree/v6.0.0/src/kzp_lab06)
+- [Завантажувач і валідація CSV](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/blob/v6.0.0/src/kzp_lab06/loader.py)
+- [Аналіз матчів](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/blob/v6.0.0/src/kzp_lab06/analysis.py)
+- [Формування та запис звіту](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/blob/v6.0.0/src/kzp_lab06/reporting.py)
+- [CLI](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/blob/v6.0.0/src/kzp_lab06/cli.py)
+- [Тестовий CSV](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/blob/v6.0.0/data/lab06_input.csv)
+- [Приклад повного звіту](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/blob/v6.0.0/reports/lab06_summary.txt)
+- [Тести пакета](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/tree/v6.0.0/tests)
+- [Конфігурація пакета й інструментів](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/blob/v6.0.0/pyproject.toml)
+- [README](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/blob/v6.0.0/README.md)
+- [CI workflow](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/blob/v6.0.0/.github/workflows/ci.yml)
+
+### Pull Request, Issues і версія
+
+- [Змерджений PR #52](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/pull/52)
+- [Тег `v6.0.0`](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/tree/v6.0.0)
+- [Issue #46 — CSV loader](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/issues/46)
+- [Issue #47 — аналіз варіанта 17](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/issues/47)
+- [Issue #48 — звіт](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/issues/48)
+- [Issue #49 — CLI](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/issues/49)
+- [Issue #50 — тести](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/issues/50)
+- [Issue #51 — пакет, якість і CI](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/issues/51)
+
+### CI та завантажені артефакти
+
+- [Успішний CI на merge-коміті, run #67](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/actions/runs/46742081503)
+- [Успішний CI для тегу, run #68](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/actions/runs/46742451984)
+- [Ubuntu JAR artifact](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/actions/runs/46742451984/artifacts/15538977042)
+- [Windows JAR artifact](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/actions/runs/46742451984/artifacts/15539322935)
+- [macOS JAR artifact](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/actions/runs/46742451984/artifacts/15538652384)
+
+Python wheel з CI зібрано в попередніх запусках, але тоді він ще не
+завантажувався як artifact. Workflow у поточній локальній версії має
+завантажувати `dist/*.whl` як `python-wheel-<os>-<run_number>`; фактичні
+посилання буде внесено після push цієї зміни та успішного повторного CI.
+Wheel, встановлений і перевірений локально, зберігається в локальному
+каталозі `dist/`.

@@ -58,6 +58,13 @@ jobs:
       - name: Build Python distributions
         run: python -m build
 
+      - name: Upload Python wheel
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-wheel-${{ matrix.os }}-${{ github.run_number }}
+          path: dist/*.whl
+          if-no-files-found: error
+
       - name: Upload JAR
         if: success()
         uses: actions/upload-artifact@v4
