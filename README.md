@@ -97,9 +97,13 @@ python -m venv .venv-wheel
 Python-проєктів на Ubuntu, Windows і macOS та завантажує Python wheel як
 окремий artifact для кожної ОС після успішного складання.
 
-Щоб отримати нові wheel-артефакти, потрібно додати зміну workflow до гілки,
-для якої запускається GitHub Actions. Успішний запуск буде містити artifacts
-із назвами `python-wheel-<os>-<run_number>`.
+Успішний [CI #70](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/actions/runs/46743922194)
+створив wheel-артефакти для трьох ОС:
+[Ubuntu](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/actions/runs/46743922194/artifacts/15538683435),
+[Windows](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/actions/runs/46743922194/artifacts/15537364563)
+і [macOS](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/actions/runs/46743922194/artifacts/15538813200).
+GitHub зберігає ці artifacts 90 днів. Нові успішні запуски завантажують
+wheel як `python-wheel-<os>-<run_number>`.
 
 Детальний опис вимог, алгоритму, прикладу повного звіту, помилок і відповідей
 на контрольні питання наведений у [REPORT.md](REPORT.md).
