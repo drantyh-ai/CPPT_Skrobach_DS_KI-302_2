@@ -9,6 +9,7 @@
 - **Версія Python локального середовища:** 3.15.0.
 - **Мінімальна версія Python проєкту:** 3.11.
 - **Робоча гілка:** `LAB_07`.
+- **Git-тег:** [`v7.0.0`](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/tree/v7.0.0), створений для злитої лабораторної роботи №7.
 
 Застосунок читає матчі з CSV, створює об'єкти різних підтипів, розраховує
 попередню статистику та турнірну таблицю. Формат CSV і основного текстового
@@ -146,23 +147,46 @@ Ruff, перевірка формату, складання wheel і публі�
 .\.venv\Scripts\python.exe -m build --wheel
 ```
 
-Локально пройшли 31 тест, `ruff check`, `ruff format --check` і
-`python -m build --wheel`. Зібраний wheel перевстановлено в окремому
-середовищі `.venv-wheel`, після чого CLI створив обидва звіти. GitHub Actions
-у цьому сеансі не запускався, тому віддалений CI та artifact не позначаються
-успішними.
+Локально пройшли 35 тестів, `ruff check`, `ruff format --check` і
+`python -m build --wheel`. Wheel перевстановлено в окремому середовищі
+`.venv-wheel`; CLI створив сумісний основний звіт і турнірну таблицю.
+Обидва файли збіглися зі зразками побайтово.
+
+Після відкриття PR #60 GitHub Actions workflow [Lab 7 CI, run #79](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/actions/runs/48994733568)
+успішно завершився на Ubuntu, Windows і macOS. На кожній ОС виконалися
+тести, Ruff lint, перевірка форматування, складання дистрибутива та
+завантаження wheel. У CI run #79 створено три wheel artifacts:
+
+- [Ubuntu — `python-wheel-ubuntu-latest-79`](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/actions/runs/48994733568/artifacts/16625572143)
+- [Windows — `python-wheel-windows-latest-79`](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/actions/runs/48994733568/artifacts/16624743175)
+- [macOS — `python-wheel-macos-latest-79`](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/actions/runs/48994733568/artifacts/16625273537)
+
+Artifacts зберігаються GitHub до 12 березня 2027 року.
 
 ## 10. GitHub Issues і Pull Request
 
-Роботу виконано у локальній гілці `LAB_07`. GitHub Issues і Pull Request
-під час цього локального сеансу не створювалися; їхні номери не
-вигадуються.
+Для лабораторної роботи створено п'ять GitHub Issues:
+
+- [#55 — Створити об'єктну модель матчів](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/issues/55)
+- [#56 — Додати підтипи матчів і поліморфні очки](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/issues/56)
+- [#57 — Завантажувати CSV у типізовані об'єкти матчів](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/issues/57)
+- [#58 — Побудувати турнірну таблицю через `PointScorer`](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/issues/58)
+- [#59 — Зберегти сумісність звіту, CLI та CI](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/issues/59)
+
+Зміни подано в [PR #60 — «Лабораторна 7: об’єктна модель матчів і турнірна таблиця»](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/pull/60).
+PR з гілки `LAB_07` у `main-python` було злито 12 грудня 2026 року.
+До PR додано посилання `Closes #55`–`#59`; GitHub Issues описують
+об'єктну модель, підтипи, CSV loader, турнірну таблицю та сумісність звітів
+і CI. Після merge створено Git-тег
+[`v7.0.0`](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/tree/v7.0.0),
+який позначає цей реліз на `main-python`.
 
 | Обсяг | Зміна | Перевірка |
 |---|---|---|
 | Модель матчів | `Match`, `GroupMatch`, `PlayoffMatch` та інваріанти властивостей | `tests/test_models.py` |
 | Очки та таблиця | `PointScorer`, `points()` і `build_standings` | `tests/test_analysis.py` |
 | CSV та CLI | Типізація, валідація і необов'язковий вихід таблиці | `tests/test_loader.py`, `tests/test_reporting_cli.py` |
+| Звіти, CLI й інфраструктура | Форматування результатів, запуск і CI | `tests/test_reporting_cli.py`, GitHub Actions |
 | Документація | README і цей звіт тільки для лабораторної №7 | Ручна звірка з методичкою |
 
 ## 11. Академічна доброчесність
