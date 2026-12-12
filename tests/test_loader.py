@@ -1,4 +1,4 @@
-"""Перевірки читання та валідації CSV спортивної ліги."""
+"""Перевірки читання CSV та створення об'єктів спортивної ліги."""
 
 import csv
 from datetime import date
@@ -6,8 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from kzp_lab06.errors import DataError
-from kzp_lab06.loader import REQUIRED_FIELDS, load_records
+from kzp_lab07.errors import DataError
+from kzp_lab07.loader import REQUIRED_FIELDS, load_matches
+from kzp_lab07.models import GroupMatch, PlayoffMatch
 
 
 def write_csv(path: Path, rows: list[str]) -> Path:
@@ -16,26 +17,25 @@ def write_csv(path: Path, rows: list[str]) -> Path:
     return path
 
 
-def test_loads_typed_record_and_quoted_comma(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    ("round_number", "match_type"),
+    [(0, PlayoffMatch), (1, GroupMatch), (3, GroupMatch), (4, PlayoffMatch)],
+)
+def test_classifies_round_boundaries(
+    tmp_path: Path,
+    round_number: int,
+    match_type: type[GroupMatch] | type[PlayoffMatch],
+) -> None:
     path = write_csv(
         tmp_path / "matches.csv",
-        ['"Динамо, ветерани",Шахтар,2026-03-10,0,0,2'],
+        [f'"Динамо, ветерани",Шахтар,2026-03-10,0,0,{round_number}'],
     )
 
-    records = load_records(path)
+    loaded = load_matches(path)
 
-    assert records == [
-        {
-            "home": "Динамо, ветерани",
-            "away": "Шахтар",
-            "date": date(2026, 3, 10),
-            "home_score": 0,
-            "away_score": 0,
-            "round": 2,
-        }
+    assert loaded == [
+        match_type("Динамо, ветерани", "Шахтар", date(2026, 3, 10), 0, 0, round_number)
     ]
-    assert isinstance(records[0]["home_score"], int)
-    assert isinstance(records[0]["date"], date)
 
 
 @pytest.mark.parametrize("contents", ["", ",".join(REQUIRED_FIELDS) + "\n"])
@@ -46,7 +46,7 @@ def test_empty_csv_and_header_only_return_empty_list(
     path = tmp_path / "empty.csv"
     path.write_text(contents, encoding="utf-8")
 
-    assert load_records(path) == []
+    assert load_matches(path) == []
 
 
 def test_rejects_missing_header_column(tmp_path: Path) -> None:
@@ -54,7 +54,7 @@ def test_rejects_missing_header_column(tmp_path: Path) -> None:
     path.write_text("home,away,date,home_score,round\n", encoding="utf-8")
 
     with pytest.raises(DataError, match="Некоректний заголовок CSV"):
-        load_records(path)
+        load_matches(path)
 
 
 def test_invalid_number_has_row_field_and_cause(tmp_path: Path) -> None:
@@ -64,7 +64,7 @@ def test_invalid_number_has_row_field_and_cause(tmp_path: Path) -> None:
     )
 
     with pytest.raises(DataError, match="Рядок 2: поле home_score") as error:
-        load_records(path)
+        load_matches(path)
 
     assert isinstance(error.value.__cause__, ValueError)
 
@@ -76,7 +76,7 @@ def test_invalid_date_has_row_field_and_cause(tmp_path: Path) -> None:
     )
 
     with pytest.raises(DataError, match="Рядок 2: поле date") as error:
-        load_records(path)
+        load_matches(path)
 
     assert isinstance(error.value.__cause__, ValueError)
 
@@ -89,7 +89,7 @@ def test_malformed_csv_retains_csv_error_cause(tmp_path: Path) -> None:
     )
 
     with pytest.raises(DataError, match="Не вдалося прочитати CSV-файл") as error:
-        load_records(path)
+        load_matches(path)
 
     assert isinstance(error.value.__cause__, csv.Error)
 
@@ -101,7 +101,7 @@ def test_missing_value_has_row_and_field(tmp_path: Path) -> None:
     )
 
     with pytest.raises(DataError, match="Рядок 2: поле away_score"):
-        load_records(path)
+        load_matches(path)
 
 
 @pytest.mark.parametrize(
@@ -119,7 +119,7 @@ def test_rejects_negative_scores_and_round(
     path = write_csv(tmp_path / "negative.csv", [row])
 
     with pytest.raises(DataError, match=field):
-        load_records(path)
+        load_matches(path)
 
 
 def test_rejects_extra_csv_value(tmp_path: Path) -> None:
@@ -129,11 +129,11 @@ def test_rejects_extra_csv_value(tmp_path: Path) -> None:
     )
 
     with pytest.raises(DataError, match="кількість значень"):
-        load_records(path)
+        load_matches(path)
 
 
 def test_missing_file_retains_os_error_cause(tmp_path: Path) -> None:
     with pytest.raises(DataError, match="Не вдалося прочитати CSV-файл") as error:
-        load_records(tmp_path / "missing.csv")
+        load_matches(tmp_path / "missing.csv")
 
     assert isinstance(error.value.__cause__, OSError)
