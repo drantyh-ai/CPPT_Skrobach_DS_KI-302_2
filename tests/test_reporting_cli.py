@@ -1,52 +1,37 @@
-"""Перевірки формування звіту та командного інтерфейсу."""
+"""Перевірки сумісного звіту, турнірної таблиці та CLI."""
 
 from datetime import date
 from pathlib import Path
 
-from kzp_lab06.analysis import make_summary
-from kzp_lab06.cli import main
-from kzp_lab06.loader import MatchRecord
-from kzp_lab06.reporting import format_report, write_report
+from kzp_lab07.analysis import make_summary
+from kzp_lab07.cli import main
+from kzp_lab07.loader import load_matches
+from kzp_lab07.models import GroupMatch
+from kzp_lab07.reporting import format_report, format_standings, write_report
 
 
-def sample_records() -> list[MatchRecord]:
-    """Повертає записи для перевірки звіту."""
-    return [
-        {
-            "home": "Динамо, ветерани",
-            "away": "Шахтар",
-            "date": date(2026, 3, 10),
-            "home_score": 0,
-            "away_score": 0,
-            "round": 2,
-        },
-        {
-            "home": "Полісся",
-            "away": "Верес",
-            "date": date(2026, 3, 11),
-            "home_score": 4,
-            "away_score": 0,
-            "round": 2,
-        },
-    ]
+def test_report_preserves_previous_format_for_variant_data() -> None:
+    source = Path(__file__).parents[1] / "data" / "lab07_input.csv"
+    expected = (Path(__file__).parents[1] / "reports" / "lab07_summary.txt").read_text(
+        encoding="utf-8"
+    )
+
+    assert format_report(make_summary(load_matches(source))) == expected
 
 
-def test_report_is_stable_and_includes_required_statistics() -> None:
-    summary = make_summary(sample_records())
+def test_standings_report_is_stable() -> None:
+    summary = make_summary(
+        [
+            GroupMatch("Динамо", "Шахтар", date(2026, 3, 10), 2, 0, 1),
+            GroupMatch("Шахтар", "Динамо", date(2026, 3, 20), 0, 2, 2),
+        ]
+    )
 
-    assert format_report(summary) == (
-        "ЗВІТ: СПОРТИВНА ЛІГА\n"
-        "Матчів у файлі: 2\n"
-        "Матчів у турі 2: 2\n"
-        "Матчі за турами:\n"
-        "  Тур 2: 2\n"
-        "Унікальних команд: 4\n"
-        "Команди: Верес, Динамо, ветерани, Полісся, Шахтар\n"
-        "Загальна кількість голів: 4\n"
-        "Найбільша різниця рахунку: 4\n"
-        "Матчі вибраного туру:\n"
-        "  2026-03-10: Динамо, ветерани 0:0 Шахтар\n"
-        "  2026-03-11: Полісся 4:0 Верес\n"
+    assert format_standings(summary) == (
+        "ТУРНІРНА ТАБЛИЦЯ\n"
+        "Команда | І | В | Н | П | ЗМ | ПМ | Різн. | Очки\n"
+        "Динамо | 2 | 2 | 0 | 0 | 4 | 0 | 4 | 6\n"
+        "Шахтар | 2 | 0 | 0 | 2 | 0 | 4 | -4 | 0\n"
     )
 
 
@@ -65,16 +50,18 @@ def test_report_describes_empty_round_selection() -> None:
     assert "Немає матчів для заданого туру.\n" in report
 
 
-def test_cli_writes_report_for_valid_input(tmp_path: Path) -> None:
+def test_cli_writes_compatible_and_optional_standings_reports(tmp_path: Path) -> None:
     source = tmp_path / "matches.csv"
     source.write_text(
-        "home,away,date,home_score,away_score,round\nДинамо,Шахтар,2026-03-10,2,0,2\n",
+        "home,away,date,home_score,away_score,round\nДинамо,Шахтар,2026-03-10,2,0,1\n",
         encoding="utf-8",
     )
     output = tmp_path / "reports" / "summary.txt"
+    standings = tmp_path / "reports" / "standings.txt"
 
-    assert main([str(source), str(output)]) == 0
+    assert main([str(source), str(output), "--standings-report", str(standings)]) == 0
     assert "Загальна кількість голів: 2\n" in output.read_text(encoding="utf-8")
+    assert "ТУРНІРНА ТАБЛИЦЯ\n" in standings.read_text(encoding="utf-8")
 
 
 def test_cli_returns_nonzero_and_reports_invalid_csv(

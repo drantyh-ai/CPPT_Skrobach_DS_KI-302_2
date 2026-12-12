@@ -1,91 +1,65 @@
-# Лабораторна робота №6
+# Лабораторна робота №7
 
-## Обробка даних засобами Python
+## Об'єктно-орієнтована обробка даних у Python
 
-## Розділення проєктів і гілок
-
-Java- та Python-проєкти підтримуються окремо:
-
-- `main` — Java-проєкт;
-- `main-python` — основна гілка Python-проєкту;
-- `LAB_06` — гілка лабораторної роботи №6, Python-only.
-
-Код Java не входить до Python-гілок, а Python-пакет і його залежності не
-входять до Java-гілки. Python-залежності встановлюються з `pyproject.toml`
-лише для цього проєкту; сторонні бібліотеки в репозиторій не копіюються.
-
-**Курс:** Кросплатформні засоби програмування
-
-**Варіант:** 17 — спортивна ліга
-
-**Мова:** Python 3.11+
-
-**Середовище розробки:** Windows
+- **Курс:** Кросплатформні засоби програмування
+- **Варіант:** 17 — спортивна ліга
+- **Мова:** Python 3.11+
+- **Середовище:** Windows
 
 ## Мета
 
-Програма читає CSV із матчами спортивної ліги, перетворює дані на типізовані
-записи, виконує аналіз для заданого туру та створює детермінований текстовий
-звіт. Завантаження, аналіз, форматування звіту й CLI розділені на модулі.
+Перетворити словникові записи матчів на об'єкти з власною поведінкою:
+перевіряти стан через властивості, обчислювати очки поліморфно для двох
+підтипів, формувати турнірну таблицю та зберігати сумісний звіт.
 
-## Завдання варіанта 17
+## Правила варіанта 17
 
-CSV містить поля `home`, `away`, `date`, `home_score`, `away_score`, `round`.
-Програма:
-
-- відбирає матчі заданого туру;
-- підраховує кількість матчів за кожним туром;
-- формує множину унікальних команд;
-- обчислює загальну кількість голів і найбільшу різницю рахунку;
-- записує звіт у текстовий файл UTF-8.
-
-## Формат CSV
-
-Заголовок:
+CSV-схема та поля попереднього формату не змінюються:
 
 ```csv
 home,away,date,home_score,away_score,round
 ```
 
-`home` і `away` — непорожні назви команд; `date` — дата `YYYY-MM-DD`;
-`home_score`, `away_score` та `round` — невід'ємні цілі числа. Кома в назві
-команди екранується стандартним CSV-форматом:
+`home` і `away` — непорожні назви команд; `date` має формат `YYYY-MM-DD`;
+рахунки й номер туру — невід'ємні цілі числа. Коми в назвах екрануються
+стандартним CSV-форматом.
 
-```csv
-"Динамо, ветерани",Рух,2026-03-13,3,1,2
-```
+Оскільки у збереженій схемі немає поля виду матчу, тип визначається за туром:
+тури 1–3 — групові (`GroupMatch`), решта невід'ємних номерів туру —
+плей-оф (`PlayoffMatch`). Нульовий тур залишається допустимим за попереднім
+контрактом CSV і відноситься до плей-оф як номер поза груповим діапазоном.
+Групова перемога/нічия/поразка дає 3/1/0 очок; у плей-оф переможець отримує
+2 очки, а за нічиєї очки не нараховуються. Це явне правило цієї реалізації,
+а не поле або формула, задані в методичці.
 
-Порожній файл і файл лише із заголовком означають відсутність матчів.
-Некоректний заголовок, відсутнє значення, некоректна дата або число,
-від'ємний рахунок/тур та зайві значення в рядку повідомляються як помилка.
-
-Тестовий файл [data/lab06_input.csv](data/lab06_input.csv) містить сім
-відтворюваних записів, зокрема нульовий рахунок, повтори команд і назву з комою.
+У `data/lab07_input.csv` є сім матчів, обидва підтипи, повтори команд,
+нульові значення та назва команди з комою. Основний файл
+`reports/lab07_summary.txt` зберігає формат попереднього звіту. Таблиця
+очок записується окремо в `reports/lab07_standings.txt`.
 
 ## Структура
 
-- [src/kzp_lab06/loader.py](src/kzp_lab06/loader.py) — читання CSV через
-  `csv.DictReader`, типізація та валідація;
-- [src/kzp_lab06/analysis.py](src/kzp_lab06/analysis.py) — відбір за туром,
-  агрегати, унікальні команди й метрики;
-- [src/kzp_lab06/reporting.py](src/kzp_lab06/reporting.py) — форматування та
-  запис звіту через `Path.open` і `with`;
-- [src/kzp_lab06/errors.py](src/kzp_lab06/errors.py) — виняток `DataError`;
-- [src/kzp_lab06/cli.py](src/kzp_lab06/cli.py) — командний інтерфейс;
-- [tests/](tests/) — тести завантаження, аналізу, звіту та CLI;
-- [reports/lab06_summary.txt](reports/lab06_summary.txt) — приклад звіту для
-  тестових даних і туру 2.
+- `src/kzp_lab07/models.py` — `Match`, `GroupMatch`, `PlayoffMatch`,
+  `PointScorer`, `Standing` і незмінний `LeagueSummary`;
+- `src/kzp_lab07/loader.py` — читання CSV, валідація та створення підтипу;
+- `src/kzp_lab07/analysis.py` — відбір, агрегати й таблиця через протокол;
+- `src/kzp_lab07/reporting.py` — сумісний звіт і окрема турнірна таблиця;
+- `src/kzp_lab07/errors.py` — помилка вхідних даних `DataError`;
+- `src/kzp_lab07/cli.py` — аргументи CLI та коди завершення;
+- `tests/` — поведінкові тести моделі, аналізу, loader, звітів і CLI.
 
 ## Встановлення та запуск у Windows PowerShell
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
-.\.venv\Scripts\python.exe -m kzp_lab06.cli data\lab06_input.csv reports\lab06_summary.txt --round 2
+.\.venv\Scripts\python.exe -m kzp_lab07.cli data\lab07_input.csv reports\lab07_summary.txt --round 2 --standings-report reports\lab07_standings.txt
 ```
 
-`--round` задає тур для відбору; типове значення — `2`. У разі успіху CLI
-повертає код `0`, у разі помилки даних або файла — `2`.
+`--round` задає тур основного звіту (типово `2`). `--standings-report` є
+необов'язковим шляхом до окремого файла турнірної таблиці. У разі успіху CLI
+повертає `0`; помилки даних або файлових операцій — `2`.
 
 ## Перевірки та пакетування
 
@@ -93,29 +67,8 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pytest
 .\.venv\Scripts\ruff.exe check .
 .\.venv\Scripts\ruff.exe format --check .
-.\.venv\Scripts\python.exe -m build
+.\.venv\Scripts\python.exe -m build --wheel
 ```
 
-Для перевірки зібраного wheel в окремому середовищі:
-
-```powershell
-python -m venv .venv-wheel
-.\.venv-wheel\Scripts\python.exe -m pip install --no-deps dist\kzp_data_report-0.1.0-py3-none-any.whl
-.\.venv-wheel\Scripts\python.exe -m kzp_lab06.cli data\lab06_input.csv reports\wheel-summary.txt
-```
-
-Локально перевірено 23 тести, Ruff, складання wheel і запуск пакета після
-встановлення в окреме середовище. Python-only workflow запускає перевірки
-на Ubuntu, Windows і macOS та завантажує wheel як окремий artifact для
-кожної ОС після успішного складання.
-
-Успішний [CI #70](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/actions/runs/46743922194)
-створив wheel-артефакти для трьох ОС:
-[Ubuntu](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/actions/runs/46743922194/artifacts/15538683435),
-[Windows](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/actions/runs/46743922194/artifacts/15537364563)
-і [macOS](https://github.com/drantyh-ai/CPPT_Skrobach_DS_KI-302_2/actions/runs/46743922194/artifacts/15538813200).
-GitHub зберігає ці artifacts 90 днів. Нові успішні запуски завантажують
-wheel як `python-wheel-<os>-<run_number>`.
-
-Детальний опис вимог, алгоритму, прикладу повного звіту, помилок і відповідей
-на контрольні питання наведений у [REPORT.md](REPORT.md).
+Workflow `.github/workflows/ci.yml` налаштований на pytest, Ruff і wheel для
+Windows, macOS та Ubuntu, з публікацією wheel як GitHub Actions artifact.

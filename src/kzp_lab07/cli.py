@@ -1,4 +1,4 @@
-"""Командний інтерфейс пакета лабораторної роботи №6."""
+"""Командний інтерфейс пакета лабораторної роботи №7."""
 
 import argparse
 import sys
@@ -6,8 +6,8 @@ from pathlib import Path
 
 from .analysis import DEFAULT_ROUND, make_summary
 from .errors import DataError
-from .loader import load_records
-from .reporting import format_report, write_report
+from .loader import load_matches
+from .reporting import format_report, format_standings, write_report
 
 
 def _print_error(message: str) -> None:
@@ -41,19 +41,18 @@ def main(argv: list[str] | None = None) -> int:
         dest="selected_round",
         help=f"номер туру для відбору (типово: {DEFAULT_ROUND})",
     )
+    parser.add_argument(
+        "--standings-report",
+        type=Path,
+        help="необов'язковий шлях до окремого звіту з турнірною таблицею",
+    )
     args = parser.parse_args(argv)
 
     try:
-        records = load_records(args.input_csv)
-        summary = make_summary(
-            records,
-            "home_score",
-            "away_score",
-            selected_round=args.selected_round,
-            home_score="Голи господарів у вибраному турі",
-            away_score="Голи гостей у вибраному турі",
-        )
+        summary = make_summary(load_matches(args.input_csv), args.selected_round)
         write_report(args.output_report, format_report(summary))
+        if args.standings_report is not None:
+            write_report(args.standings_report, format_standings(summary))
     except DataError as error:
         _print_error(f"Помилка даних: {error}")
         return 2
